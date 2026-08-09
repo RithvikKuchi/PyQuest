@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PyQuest - Python Code Mastery Game (Beginner to Advanced)</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Pyodide Python WebAssembly CDN -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+  <div id="app">
+    <!-- Header Navigation & HUD -->
+    <header class="hud-navbar">
+      <div class="brand-logo" id="brand-home">
+        <div class="py-icon">🐍</div>
+        <div>PyQuest <span class="tag">PRO</span></div>
+      </div>
+
+      <!-- Player HUD Stats -->
+      <div class="hud-stats">
+        <div class="stat-badge lives-badge">
+          <span>LIVES:</span>
+          <div class="hearts-container" id="lives-container">
+            <span class="heart-icon">❤️</span>
+            <span class="heart-icon">❤️</span>
+            <span class="heart-icon">❤️</span>
+          </div>
+        </div>
+
+        <div class="stat-badge xp-badge">
+          <span>⚡</span>
+          <span id="xp-counter">0 XP</span>
+        </div>
+
+        <div class="stat-badge streak-badge">
+          <span>STREAK:</span>
+          <span id="streak-counter">0 🔥</span>
+        </div>
+      </div>
+
+      <!-- Header Action Controls -->
+      <div class="hud-controls">
+        <button class="icon-btn" id="btn-mute" title="Toggle Sound">🔊</button>
+        <button class="btn-secondary" id="btn-map-nav">🗺️ Level Map</button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-view">
+      
+      <!-- PAGE 1: LEVEL MAP SELECTOR -->
+      <section class="view-page active" id="view-map">
+        <div class="map-view-container">
+          <div class="map-header">
+            <h1>🐍 Master Python: Beginner to Advanced</h1>
+            <p>Crack hard code challenges, protect your 3 lives, and unlock 60+ curriculum levels step-by-step.</p>
+          </div>
+          
+          <div id="map-container">
+            <!-- Dynamically populated by app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: CODE ARENA WORKSPACE -->
+      <section class="view-page" id="view-arena">
+        <div class="arena-container">
+          
+          <!-- LEFT PANE: Problem Description & Concept Theory -->
+          <div class="pane-left">
+            <div class="pane-header">
+              <div class="level-title-badge">
+                <span class="cat-pill" id="arena-level-cat">BASICS</span>
+                <span id="arena-level-title">Level 1: Introduction</span>
+              </div>
+            </div>
+
+            <div class="pane-content">
+              <div class="problem-card">
+                <h3 id="problem-title">Task Description</h3>
+                <div class="problem-description" id="problem-description">
+                  <!-- Problem HTML -->
+                </div>
+              </div>
+
+              <!-- Theory & Concept Drawer -->
+              <div class="theory-box">
+                <h4>📚 Concept Cheat-Sheet</h4>
+                <div class="theory-content" id="theory-content">
+                  <!-- Concept bullet points -->
+                </div>
+              </div>
+
+              <!-- Hint Drawer -->
+              <div class="hint-container">
+                <button class="hint-btn" id="btn-unlock-hint">
+                  💡 Unlock Hint (Cost: 50 XP)
+                </button>
+                <div class="hint-content-revealed" id="hint-box">
+                  <strong>Hint:</strong> <span id="hint-text"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT PANE: Code Editor & Live Console -->
+          <div class="pane-right">
+            <div class="editor-toolbar">
+              <div class="tab-group">
+                <button class="editor-tab active">solution.py</button>
+              </div>
+              <div class="run-actions">
+                <button class="btn-reset" id="btn-reset-code">🔄 Reset Code</button>
+                <button class="btn-primary" id="btn-run-code">
+                  <span>▶️ Crack Code (Run Tests)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Code Editor Window -->
+            <div class="code-editor-wrapper">
+              <div class="line-numbers" id="line-numbers">1</div>
+              <textarea class="editor-textarea" id="code-editor" spellcheck="false" autocomplete="off"></textarea>
+            </div>
+
+            <!-- Output & Test Runner Panel -->
+            <div class="console-panel">
+              <div class="console-header">
+                <span>Terminal Output & Assertions</span>
+              </div>
+              <div class="console-logs" id="console-logs">
+                <div class="log-line info">> Ready to run code... Click 'Crack Code' to execute test cases.</div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- VICTORY / LEVEL CLEARED MODAL -->
+  <div class="modal-overlay" id="modal-victory">
+    <div class="modal-card victory-card">
+      <div class="victory-icon">🏆</div>
+      <h2>LEVEL CLEARED!</h2>
+      <p>Awesome work! You cracked the Python code challenge!</p>
+
+      <div class="score-breakdown">
+        <div class="score-row">
+          <span>Base XP:</span>
+          <span id="score-base">+100 XP</span>
+        </div>
+        <div class="score-row">
+          <span>Remaining Lives Bonus:</span>
+          <span id="score-lives">+75 XP</span>
+        </div>
+        <div class="score-row">
+          <span>Streak Bonus:</span>
+          <span id="score-streak">+20 XP</span>
+        </div>
+        <div class="score-row total">
+          <span>TOTAL EARNED:</span>
+          <span id="score-total">+195 XP</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-next-level">
+        <span>Next Level 🚀</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- OUT OF LIVES / GAME OVER MODAL -->
+  <div class="modal-overlay" id="modal-gameover">
+    <div class="modal-card gameover-card">
+      <div class="gameover-icon">💔</div>
+      <h2>OUT OF LIVES!</h2>
+      <p>You ran out of heart lives for this level attempt. Study the concept cheat-sheet and try again!</p>
+
+      <button class="btn-primary" id="btn-retry-level">
+        <span>🔄 Retry Level (Restore 3 Lives)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Particle Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Application Scripts -->
+  <script src="js/engine/audioEngine.js"></script>
+  <script src="js/engine/pythonRunner.js"></script>
+  <script src="js/engine/gameEngine.js"></script>
+  <script src="js/data/curriculum.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
